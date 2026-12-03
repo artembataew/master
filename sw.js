@@ -1,4 +1,4 @@
-const CACHE = 'master-a683231072a8';
+const CACHE = 'master-49f30f3edbda';
 const PREFIX = 'master-';
 const FILES = ["./","./app.css","./app.js","./icon-192.png","./icon-512.png","./icon-maskable.png","./icon.svg","./index.html","./manifest.webmanifest"];
 
