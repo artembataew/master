@@ -1,0 +1,51 @@
+name: Сборка Android-приложения (APK)
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: [android]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - name: Установка зависимостей
+        run: npm install
+      - name: Сборка веб-части и проверки
+        run: |
+          npm test
+          npm run build:app
+      - name: Создание Android-проекта
+        run: |
+          npx cap add android
+          python3 android-ci/patch-manifest.py
+          npx cap sync android
+      - name: Сборка release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Подпись
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.jks; PASS="$KEYSTORE_PASSWORD"; ALIAS=master
+          else
+            echo "::warning::Постоянный ключ не задан — APK подписан временным ключом, обновление поверх старой версии не получится."
+            PASS=temporary123; ALIAS=temp
+            keytool -genkeypair -keystore release.jks -storepass $PASS -keypass $PASS -alias $ALIAS -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Master"
+          fi
+          BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          UNSIGNED=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          $ANDROID_HOME/build-tools/$BT/zipalign -f -p 4 "$UNSIGNED" aligned.apk
+          $ANDROID_HOME/build-tools/$BT/apksigner sign --ks release.jks --ks-pass pass:$PASS --ks-key-alias $ALIAS --out Master.apk aligned.apk
+          $ANDROID_HOME/build-tools/$BT/apksigner verify Master.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Master-apk
+          path: Master.apk

@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-graphite: #151619;
+  --color-surface: #292b30;
+  --color-raised: #34373d;
+  --color-line: #3b3e45;
+  --color-ink: #ffffff;
+  --color-muted: #a9afb9;
+  --color-accent: #8fd5f5;
+  --color-gold: #d8a64a;
+  --color-ok: #7fd4a0;
+  --color-danger: #ff8a7a;
+  --font-sans: Roboto, "Segoe UI", system-ui, sans-serif;
+}
+
+html { color-scheme: dark; }
+body { background: var(--color-graphite); color: var(--color-ink); font-family: var(--font-sans); overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+button, a, summary, select { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+@layer components {
+  .card { @apply rounded-[18px] bg-surface; }
+  .btn, .btn-primary, .btn-danger { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 py-2 font-medium disabled:opacity-40; }
+  .btn { @apply bg-surface active:bg-raised; }
+  .btn-primary { @apply bg-accent text-graphite active:brightness-90; }
+  .btn-danger { @apply border border-danger/50 text-danger active:bg-danger/10; }
+  .btn-ghost { @apply min-h-10 rounded-lg px-2 text-sm text-muted underline-offset-4 active:underline; }
+  .icon-btn { @apply grid size-12 place-items-center rounded-full active:bg-raised; }
+  .input { @apply min-h-12 rounded-2xl border border-line bg-graphite px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70; }
+  .label { @apply flex flex-col gap-1 text-sm text-muted; }
+  .badge { @apply inline-block rounded-md px-2 py-0.5 text-xs font-medium; }
+  .meta { @apply flex flex-wrap gap-x-3 text-sm text-muted; }
+}
+
+.mic-live { animation: pulse-ring 1.4s ease-out infinite; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(255 138 122 / .6); } 100% { box-shadow: 0 0 0 18px rgb(255 138 122 / 0); } }
+.wave span { display: inline-block; width: 4px; margin: 0 2px; border-radius: 2px; background: currentColor; height: 8px; opacity: .8; }
+.wave.live span { animation: wave 1s ease-in-out infinite; }
+.wave.live span:nth-child(odd) { animation-delay: .25s; }
+.wave.live span:nth-child(3n) { animation-delay: .5s; }
+@keyframes wave { 0%, 100% { height: 6px; } 50% { height: 26px; } }
+@media (prefers-reduced-motion: reduce) { .mic-live, .wave.live span { animation: none; } .mic-live { box-shadow: 0 0 0 6px rgb(255 138 122 / .35); } }

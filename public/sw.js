@@ -1,6 +1,6 @@
-const CACHE = 'master-49f30f3edbda';
+const CACHE = 'master-__VERSION__';
 const PREFIX = 'master-';
-const FILES = ["./","./app.css","./app.js","./icon-192.png","./icon-512.png","./icon-maskable.png","./icon.svg","./index.html","./manifest.webmanifest"];
+const FILES = __FILES__;
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 

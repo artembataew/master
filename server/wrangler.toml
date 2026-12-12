@@ -1,0 +1,7 @@
+name = "master-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://ВАШ-ЛОГИН.github.io"
+MODEL = "claude-haiku-5-5"
